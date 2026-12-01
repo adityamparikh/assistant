@@ -5,8 +5,9 @@ import dev.jvmdocs.assistant.api.Question;
 import dev.jvmdocs.assistant.eol.EndOfLifeService;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
-import org.springframework.ai.chat.client.advisor.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
+import org.springframework.ai.chat.client.advisor.api.MemoryAdvisor;
+import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
@@ -20,10 +21,6 @@ import reactor.core.publisher.Flux;
 import java.util.List;
 import java.util.function.Consumer;
 
-import static org.springframework.ai.chat.client.advisor.AbstractChatMemoryAdvisor.CHAT_MEMORY_CONVERSATION_ID_KEY;
-import static org.springframework.ai.chat.client.advisor.AbstractChatMemoryAdvisor.CHAT_MEMORY_RETRIEVE_SIZE_KEY;
-
-
 /**
  * The DocumentationService class is responsible for providing chat-based interactions
  * using a pre-defined prompt template and a collection of documents. It integrates a
@@ -34,8 +31,6 @@ import static org.springframework.ai.chat.client.advisor.AbstractChatMemoryAdvis
  */
 @Service
 public class DocumentationService {
-
-    private static final int CHAT_MEMORY_RETRIEVE_SIZE = 100;
 
     private final ChatClient chatClient;
     private final VectorStore vectorStore;
@@ -52,8 +47,8 @@ public class DocumentationService {
         this.endOfLifeService = endOfLifeService;
         this.chatClient = builder
                 .defaultAdvisors(
-                        new MessageChatMemoryAdvisor(chatMemory), // CHAT MEMORY
-                        new QuestionAnswerAdvisor(vectorStore), // RAG
+                        MessageChatMemoryAdvisor.builder(chatMemory).build(), // CHAT MEMORY
+                        QuestionAnswerAdvisor.builder(vectorStore).build(), // RAG
                         new SimpleLoggerAdvisor())
                 .build();
     }
@@ -98,9 +93,7 @@ public class DocumentationService {
     }
 
     private static Consumer<ChatClient.AdvisorSpec> chatMemory(String chatId) {
-        return advisorSpec -> advisorSpec
-                .param(CHAT_MEMORY_CONVERSATION_ID_KEY, chatId)
-                .param(CHAT_MEMORY_RETRIEVE_SIZE_KEY, CHAT_MEMORY_RETRIEVE_SIZE);
+        return advisorSpec -> advisorSpec.param(MemoryAdvisor.CONVERSATION_ID, chatId);
     }
 
 }

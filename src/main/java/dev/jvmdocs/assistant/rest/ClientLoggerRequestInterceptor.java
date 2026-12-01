@@ -80,11 +80,6 @@ public class ClientLoggerRequestInterceptor implements ClientHttpRequestIntercep
         }
 
         @Override
-        public int getRawStatusCode() throws IOException {
-            return response.getRawStatusCode();
-        }
-
-        @Override
         public String getStatusText() throws IOException {
             return response.getStatusText();
         }

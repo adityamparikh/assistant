@@ -1,6 +1,6 @@
 plugins {
-    kotlin("jvm") version "1.9.25"
-    kotlin("plugin.spring") version "1.9.25"
+    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.spring)
     `java-library`
     alias(libs.plugins.spring.boot)
     alias(libs.plugins.spring.dependency.management)
@@ -20,10 +20,6 @@ repositories {
     mavenCentral()
     mavenLocal()
     maven {
-        url = uri("https://repo.spring.io/milestone")
-    }
-
-    maven {
         url = uri("https://repo.maven.apache.org/maven2/")
     }
 }
@@ -32,19 +28,21 @@ dependencies {
     implementation(platform(libs.spring.ai.bom))
     implementation(platform(libs.spring.shell.bom))
 
-    implementation(libs.spring.boot.starter.web)
-    implementation(libs.spring.boot.starter.aop)
+    implementation(libs.spring.boot.starter.webmvc)
+    implementation(libs.spring.boot.starter.restclient)
+    implementation(libs.spring.boot.starter.aspectj)
     implementation(libs.spring.boot.starter.actuator)
 
-    implementation("org.apache.httpcomponents.client5:httpclient5:5.4.2")
-    implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
+    implementation("org.apache.httpcomponents.client5:httpclient5")
+    implementation("tools.jackson.module:jackson-module-kotlin")
     implementation("io.projectreactor.kotlin:reactor-kotlin-extensions")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-reactor")
-    implementation("org.springframework.ai:spring-ai-tika-document-reader")
+    implementation(libs.spring.ai.tika.document.reader)
 
-    implementation(libs.spring.ai.chroma.store.spring.boot.starter)
-    implementation(libs.spring.ai.ollama.spring.boot.starter)
+    implementation(libs.spring.ai.starter.vector.store.chroma)
+    implementation(libs.spring.ai.starter.model.ollama)
+    implementation(libs.spring.ai.vector.store.advisor)
     implementation(libs.spring.ai.pdf.document.reader)
     implementation(libs.spring.shell.starter)
 
@@ -54,14 +52,15 @@ dependencies {
     runtimeOnly(libs.spring.ai.spring.boot.docker.compose)
 
     testImplementation(libs.spring.boot.starter.test)
-    testImplementation("org.springframework.boot:spring-boot-testcontainers")
+    testImplementation(libs.spring.boot.starter.webflux.test)
+    testImplementation(libs.spring.boot.testcontainers)
     testImplementation("io.projectreactor:reactor-test")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test")
-    testImplementation("org.springframework.ai:spring-ai-spring-boot-testcontainers")
+    testImplementation(libs.spring.ai.spring.boot.testcontainers)
     testImplementation(libs.spring.shell.starter.test)
-    testImplementation("org.testcontainers:chromadb")
-    testImplementation("org.testcontainers:junit-jupiter")
+    testImplementation(libs.testcontainers.chromadb)
+    testImplementation(libs.testcontainers.junit.jupiter)
     testImplementation("org.wiremock:wiremock:3.4.2")
 
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

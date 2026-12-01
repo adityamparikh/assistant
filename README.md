@@ -34,7 +34,7 @@ settings.gradle.kts
 
 - Java 21
 - Maven 3.9.9
-- Gradle 8.12.1
+- Gradle 9.9.3 (via the wrapper)
 
 ## Getting Started
 

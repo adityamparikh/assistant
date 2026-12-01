@@ -52,6 +52,6 @@ class IngestionServiceTest {
 
         assertThat(results).isNotNull
         assertThat(results).isNotEmpty
-        assertThat(results?.get(0)?.text).containsIgnoringCase("Solr")
+        assertThat(results[0].text).containsIgnoringCase("Solr")
     }
 }
