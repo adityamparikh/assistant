@@ -2,10 +2,12 @@ package dev.jvmdocs.assistant.shell;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.ImportRuntimeHints;
-import org.springframework.shell.command.annotation.CommandScan;
 
+/**
+ * Spring Shell 4 discovers {@code @Command} methods on Spring beans automatically under
+ * Spring Boot, so {@code @CommandScan} is no longer needed.
+ */
 @Configuration
 @ImportRuntimeHints(HintsRegistrar.class)
-@CommandScan
 public class ShellConfig {
 }

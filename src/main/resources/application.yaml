@@ -5,11 +5,9 @@ spring:
     openai:
       api-key: ${OPENAI_API_KEY}
       chat:
-        options:
-          model: gpt-4o
+        model: gpt-4o
       embedding:
-        options:
-          model: text-embedding-3-large
+        model: text-embedding-3-large
     vectorstore:
       chroma:
         initialize-schema: true
@@ -27,13 +25,11 @@ spring:
   shell:
     interactive:
       enabled: true
-    script:
-      enabled: true
   threads:
     virtual:
       enabled: true
   http:
-    client:
+    clients:
       read-timeout: 300s
       connect-timeout: 30s
 main:

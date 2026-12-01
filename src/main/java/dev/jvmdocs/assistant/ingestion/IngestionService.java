@@ -11,8 +11,7 @@ import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
-import org.springframework.retry.annotation.Backoff;
-import org.springframework.retry.annotation.Retryable;
+import org.springframework.resilience.annotation.Retryable;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
@@ -64,14 +63,19 @@ public class IngestionService {
         log.info("Application is ready");
     }
 
-    @Retryable(retryFor = Exception.class,
-            maxAttempts = 10,
-            backoff = @Backoff(multiplier = 1.5, random = true))
+    // Same policy as the former Spring Retry config (maxAttempts = 10, multiplier 1.5, random backoff):
+    // 1 call + 9 retries, 1s initial delay growing 1.5x, randomized up to +50%, capped at 30s.
+    @Retryable(includes = Exception.class,
+            maxRetries = 9,
+            delay = 1000,
+            multiplier = 1.5,
+            jitter = 500,
+            maxDelay = 30000)
     public void addToVectorStore(Resource pdfResource,
                                  PdfDocumentReaderConfig config) {
         log.info("Starting");
         var pdfReader = new PagePdfDocumentReader(pdfResource, config);
-        var textSplitter = new TokenTextSplitter();
+        var textSplitter = TokenTextSplitter.builder().build();
         List<Document> documents = textSplitter.apply(pdfReader.get());
         documents.stream()
                 .parallel()
